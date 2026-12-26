@@ -7,13 +7,13 @@
 <meta property="og:description" content="点击即玩：战域突袭，击杀拾金、建塔升级，键鼠 / 触屏都能打。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://qqys77.github.io/ninja-warzone/">
-<meta property="og:image" content="https://qqys77.github.io/ninja-warzone/share-cover.png">
+<meta property="og:image" content="https://qqys77.github.io/ninja-warzone/share-cover.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="忍界战域-老齐受挫版">
 <meta name="twitter:description" content="点击即玩：战域突袭，击杀拾金、建塔升级，键鼠 / 触屏都能打。">
-<meta name="twitter:image" content="https://qqys77.github.io/ninja-warzone/share-cover.png">
+<meta name="twitter:image" content="https://qqys77.github.io/ninja-warzone/share-cover.png?v=4">
 
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -105,6 +105,8 @@ body.fake-land #btnGo{font-size:15px;padding:4px 12px}
 .rform input{background:#0b121b;border:1px solid #3c5572;border-radius:5px;color:#e8f6ff;padding:5px 9px;font:inherit;width:160px;outline:none}
 .rform input:focus{border-color:#49d8ff}
 .rform button{padding:5px 12px}
+.rcloud{display:flex;align-items:center;justify-content:center;gap:5px;font-size:11px;color:#9fb6cf;margin:0 0 6px;cursor:pointer}
+.rcloud input{accent-color:#49d8ff;margin:0}
 .rboard{border-top:1px solid #26384d;padding-top:5px;font-size:12px}
 .rboard h4{font-size:12px;color:#49d8ff;margin-bottom:3px}
 .rboard ol{list-style:none;counter-reset:rk}
@@ -150,7 +152,7 @@ a.sw:hover{background:#2c3a50;border-color:#4d6484}
       <div class="rtitle">行动结束</div>
       <div class="rstat" id="rStat"></div>
       <div class="rform"><input id="rName" maxlength="12" placeholder="输入姓名"><button id="rSave">保存成绩</button></div>
-      <div class="rboard"><h4>最高分排行</h4><ol id="rList"></ol></div>
+      <div class="rboard"><h4>本机最高分排行</h4><ol id="rList"></ol></div>
       <div class="rfoot"><button id="rAgain">再来一局</button></div>
     </div>
     <div class="cbox" id="confirmBox">
@@ -425,6 +427,7 @@ function showDeploy(on,title,desc,btn){const b=document.getElementById('deployBa
 function setupWave(n){
   wave=n;spawnLeft=n===1?5:4+n*2;spawnT=.6;wavePool=waveGold(n);banner='第 '+n+' 波';bannerT=1.8;
   autoSpeedT=n>=2?5:999;autoFreezeT=n>=2?14:999;autoBanner='';autoBannerT=0;
+  if(window.tmWave)window.tmWave(n);
 }
 function triggerAuto(kind){
   if(kind==='speed'){speedT=6;autoSpeedT=20;autoBanner='⚡ 自动加速 6s · 移速提升';autoBannerT=1.5;floatTxt('自动加速 6s',pl.x,pl.y-30,'#7ef0c0',14);burst(pl.x,pl.y,18,'#7ef0c0',180,3)}
@@ -447,19 +450,22 @@ function hideResult(){const m=document.getElementById('resModal');if(m)m.classLi
 function showConfirm(){const c=document.getElementById('confirmBox');if(c)c.classList.add('show')}
 function hideConfirm(){const c=document.getElementById('confirmBox');if(c)c.classList.remove('show')}
 function showResult(){
+  if(window.tmEnd)window.tmEnd();
   const m=document.getElementById('resModal');if(!m)return;
   document.getElementById('rStat').textContent='得分 '+score+' · 第 '+wave+' 波 · 击杀 '+kills;
-  const nm=document.getElementById('rName'),sv=document.getElementById('rSave');
+  const nm=document.getElementById('rName'),sv=document.getElementById('rSave'),opt=document.getElementById('rCloud');
   try{nm.value=localStorage.getItem(LS_NAME)||''}catch(_){nm.value=''}
-  scoreSaved=false;nm.disabled=false;sv.disabled=false;sv.textContent='保存成绩';hideConfirm();
+  scoreSaved=false;nm.disabled=false;sv.disabled=false;sv.textContent='保存成绩';if(opt){opt.checked=false;opt.disabled=false}hideConfirm();
   renderBoard(document.getElementById('rList'),loadScores());m.classList.add('show');
 }
 function doSaveScore(){
   if(scoreSaved)return;
-  const nm=document.getElementById('rName'),sv=document.getElementById('rSave'),name=(nm.value||'').trim()||'无名';
+  const nm=document.getElementById('rName'),sv=document.getElementById('rSave'),opt=document.getElementById('rCloud'),name=(nm.value||'').trim()||'无名';
   const list=saveScore(name,score,wave,kills);
   try{localStorage.setItem(LS_NAME,name)}catch(_){}
-  scoreSaved=true;nm.disabled=true;sv.disabled=true;sv.textContent='已记录';hideConfirm();
+  const share=!!(opt&&opt.checked);
+  if(share&&window.tmScore)window.tmScore(name,score,wave,kills);
+  scoreSaved=true;nm.disabled=true;sv.disabled=true;sv.textContent=share?'已记录 · 已上榜':'已记录';if(opt){opt.checked=false;opt.disabled=true}hideConfirm();
   renderBoard(document.getElementById('rList'),list);
 }
 function onDeployClick(){if(phase==='collect')finishInter();else if(phase==='inter')beginWave()}
@@ -536,7 +542,9 @@ function updateTowers(dt){
 function resetBattle(){
   pl={x:W/2,y:H-70,r:14,hp:100,maxHp:100,ang:-Math.PI/2,ammo:30,mag:30,wpn:'rifle',wpnT:0,grenades:0,rockets:0,grenadeT:0,rocketT:0,gcd:0,rcd:0,reload:0,fireCd:0,dashCd:0,dashT:0,vx:0,vy:0,flash:0};
   enemies=[];bullets=[];pickups=[];towers=[];gRen=[];gRkt=[];blasts=[];freezeT=0;speedT=0;kills=0;score=0;gold=0;upBanner='';upBannerT=0;collectT=0;autoSpeedT=999;autoFreezeT=999;autoBanner='';autoBannerT=0;magnetT=0;
-  hideResult();showDeploy(false);phase='playing';setupWave(1);
+  hideResult();showDeploy(false);phase='playing';
+  if(window.tmStart)window.tmStart();
+  setupWave(1);
 }
 function spawnEnemy(){let x,y,tries=0;do{x=rand(40,W-40);y=rand(40,H-40);tries++}while(tries<24&&(dist(x,y,pl.x,pl.y)<260||covers.some(c=>x>c.x-20&&x<c.x+c.w+20&&y>c.y-20&&y<c.y+c.h+20)));
   const share=spawnLeft===1?Math.max(1,wavePool):Math.min(wavePool,Math.max(1,Math.floor(wavePool/spawnLeft)));wavePool-=share;
