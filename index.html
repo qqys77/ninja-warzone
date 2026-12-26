@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<script>if(!/[?&]desktop=1/.test(location.search)&&(/Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)))){location.replace("touch.html"+location.search)}</script>
 <meta name="description" content="点击即玩：战域突袭，击杀拾金、建塔升级，键鼠 / 触屏都能打。">
 <meta property="og:title" content="忍界战域-老齐受挫版">
 <meta property="og:description" content="点击即玩：战域突袭，击杀拾金、建塔升级，键鼠 / 触屏都能打。">
@@ -81,13 +82,12 @@ a.sw:hover{background:#2c3a50;border-color:#4d6484}
   <div class="bar">
     <div class="brand">忍界<span>战域</span> · 老齐受挫版</div>
     <a class="sw" href="touch.html">触屏版</a>
-    <button id="mNinja">忍者对决</button>
+    <button id="mNinja" style="display:none"></button>
     <button id="mBattle" class="on">战域突袭</button>
     <button id="restart">重开</button>
     <details>
       <summary>操作与玩法说明</summary>
       <div class="help">
-        <div><b>忍者对决</b>：三段连击带击退与顿帧；查克拉随时间与命中回复，手里剑消耗 20、瞬身斩消耗 30 并短暂无敌；防御减伤 65%。</div>
         <div><b>战域突袭</b>：击杀怪物掉落金币，需走到金币上拾取；每波结束暂停时用金币买炮塔或自由升级（Lv1→Lv5，满级再点拆除返一半）；右键或 R 换弹 1 秒；第 2 波起冻结与加速自动触发（无需拾取或按键）；吸铁石（10 秒自动吸取周边物品）、散弹枪/火焰枪（14 秒）、手榴弹（18 秒，G 投掷）、火箭炮（18 秒，F 发射）按波次低频掉落，全部限时、到期恢复初始枪械与状态；结束后输入姓名记入本机最高分排行。</div>
         <div style="grid-column:1/-1;color:#7f8fa6">单文件离线运行；排行榜保存在本机浏览器，不跨设备同步。后续可替换为 AI 生成的场景与立绘素材。</div>
       </div>
@@ -143,7 +143,7 @@ cv.addEventListener('mousedown',e=>{
   if(phase!=='playing'&&phase!=='collect')start()
 });
 addEventListener('mouseup',()=>mouse.down=false);
-btnN.onclick=()=>setMode('ninja');btnB.onclick=()=>setMode('battle');btnR.onclick=()=>start();
+btnN.onclick=()=>setMode('battle');btnB.onclick=()=>setMode('battle');btnR.onclick=()=>start();
 function setMode(m){mode=m;btnN.classList.toggle('on',m==='ninja');btnB.classList.toggle('on',m==='battle');hint.innerHTML=m==='ninja'?'<kbd>A</kbd><kbd>D</kbd> 移动 <kbd>W</kbd> 跳 <kbd>S</kbd> 防 <kbd>J</kbd> 连击 <kbd>K</kbd>/左键 手里剑 <kbd>L</kbd> 瞬身斩':'<kbd>WASD</kbd> 移动 · 左键射击 · 右键/<kbd>R</kbd> 换弹(1秒) · <kbd>Shift</kbd> 冲刺 · 手雷/火箭自动释放';start()}
 let coinFx=[],ac=null;
 function unlockAudio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(_){}}
