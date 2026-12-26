@@ -152,6 +152,7 @@ a.sw:hover{background:#2c3a50;border-color:#4d6484}
       <div class="rtitle">行动结束</div>
       <div class="rstat" id="rStat"></div>
       <div class="rform"><input id="rName" maxlength="12" placeholder="输入姓名"><button id="rSave">保存成绩</button></div>
+      <label class="rcloud"><input type="checkbox" id="rCloud">自愿上榜：昵称与成绩提交给作者统计榜（不关联微信/手机，可不勾）</label>
       <div class="rboard"><h4>本机最高分排行</h4><ol id="rList"></ol></div>
       <div class="rfoot"><button id="rAgain">再来一局</button></div>
     </div>
@@ -917,5 +918,26 @@ function loop(now){let dt=Math.min(.033,(now-last)/1000);last=now;t+=dt;
   edge={};mouseEdge=false;requestAnimationFrame(loop)}
 fitStage();resize();showResultBindings();initNinja();setMode('battle');phase='title';requestAnimationFrame(loop);
 </script>
+<!-- ANALYTICS_START -->
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script>
+/* 匿名游玩埋点：仅上报随机 sid 与游戏数值，不含个人信息；上报失败静默降级，不影响游戏 */
+(function(){
+  var EP='https://ninja-battle-zone.app.workbuddy.host';
+  var OR='https://www.workbuddy.cn/v2/as/genie-baas/oauth';
+  var PK='wbpk_fkXet2j8ao0i498bowrYmy_ylV055ojsGbxsGfPXhppCRzjnLk2OT15';
+  var sid='';try{sid=localStorage.getItem('nw_sid')||'';if(!sid){sid='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('nw_sid',sid)}}catch(_){sid='s'+Math.random().toString(36).slice(2)}
+  var cloud=null,t0=0,endsent=false;
+  try{if(window.WorkBuddyCloud)cloud=WorkBuddyCloud.createWorkBuddyCloud({endpoint:EP,oauthRelayBaseUrl:OR,publishableKey:PK})}catch(_){}
+  function send(ev,f){if(!cloud)return;try{var row={sid:sid,ev:ev,platform:'touch'};for(var k in f)row[k]=f[k];cloud.database.from('game_events').insert(row).then(function(){},function(){})}catch(_){}}
+  window.tmStart=function(){t0=Date.now();endsent=false;send('start',{wave:1})};
+  window.tmWave=function(n){send('wave',{wave:n,kills:kills,score:score,gold:gold,dur:t0?Math.round((Date.now()-t0)/1000):0})};
+  window.tmEnd=function(){if(endsent||!t0)return;endsent=true;send('end',{wave:wave,kills:kills,score:score,gold:gold,dur:Math.round((Date.now()-t0)/1000)})};
+  /* 自愿云端榜：仅在玩家主动勾选并提交姓名后上报，不携带 sid 或任何设备标识 */
+  window.tmScore=function(name,sc,wv,kl){if(!cloud)return;try{cloud.database.from('game_scores').insert({name:String(name).slice(0,12),score:sc,wave:wv,kills:kl,dur:t0?Math.round((Date.now()-t0)/1000):0,platform:'touch'}).then(function(){},function(){})}catch(_){}};
+  send('visit',{});
+})();
+</script>
+<!-- ANALYTICS_END -->
 </body>
 </html>

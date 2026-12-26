@@ -58,6 +58,8 @@ canvas{display:block;width:100%;aspect-ratio:16/9;cursor:crosshair}
 .rform input{background:#0b121b;border:1px solid #3c5572;border-radius:5px;color:#e8f6ff;padding:5px 9px;font:inherit;width:160px;outline:none}
 .rform input:focus{border-color:#49d8ff}
 .rform button{padding:5px 12px}
+.rcloud{display:flex;align-items:center;justify-content:center;gap:5px;font-size:11px;color:#9fb6cf;margin:0 0 6px;cursor:pointer}
+.rcloud input{accent-color:#49d8ff;margin:0}
 .rboard{border-top:1px solid #26384d;padding-top:5px;font-size:12px}
 .rboard h4{font-size:12px;color:#49d8ff;margin-bottom:3px}
 .rboard ol{list-style:none;counter-reset:rk}
@@ -100,7 +102,8 @@ a.sw:hover{background:#2c3a50;border-color:#4d6484}
       <div class="rtitle">行动结束</div>
       <div class="rstat" id="rStat"></div>
       <div class="rform"><input id="rName" maxlength="12" placeholder="输入姓名"><button id="rSave">保存成绩</button></div>
-      <div class="rboard"><h4>最高分排行</h4><ol id="rList"></ol></div>
+      <label class="rcloud"><input type="checkbox" id="rCloud">自愿上榜：昵称与成绩提交给作者统计榜（不关联微信/手机，可不勾）</label>
+      <div class="rboard"><h4>本机最高分排行</h4><ol id="rList"></ol></div>
       <div class="rfoot"><button id="rAgain">再来一局</button></div>
     </div>
     <div class="cbox" id="confirmBox">
@@ -305,6 +308,7 @@ function showDeploy(on,title,desc,btn){const b=document.getElementById('deployBa
 function setupWave(n){
   wave=n;spawnLeft=n===1?5:4+n*2;spawnT=.6;wavePool=waveGold(n);banner='第 '+n+' 波';bannerT=1.8;
   autoSpeedT=n>=2?5:999;autoFreezeT=n>=2?14:999;autoBanner='';autoBannerT=0;
+  if(window.tmWave)window.tmWave(n);
 }
 function triggerAuto(kind){
   if(kind==='speed'){speedT=6;autoSpeedT=20;autoBanner='⚡ 自动加速 6s · 移速提升';autoBannerT=1.5;floatTxt('自动加速 6s',pl.x,pl.y-30,'#7ef0c0',14);burst(pl.x,pl.y,18,'#7ef0c0',180,3)}
@@ -327,19 +331,22 @@ function hideResult(){const m=document.getElementById('resModal');if(m)m.classLi
 function showConfirm(){const c=document.getElementById('confirmBox');if(c)c.classList.add('show')}
 function hideConfirm(){const c=document.getElementById('confirmBox');if(c)c.classList.remove('show')}
 function showResult(){
+  if(window.tmEnd)window.tmEnd();
   const m=document.getElementById('resModal');if(!m)return;
   document.getElementById('rStat').textContent='得分 '+score+' · 第 '+wave+' 波 · 击杀 '+kills;
-  const nm=document.getElementById('rName'),sv=document.getElementById('rSave');
+  const nm=document.getElementById('rName'),sv=document.getElementById('rSave'),opt=document.getElementById('rCloud');
   try{nm.value=localStorage.getItem(LS_NAME)||''}catch(_){nm.value=''}
-  scoreSaved=false;nm.disabled=false;sv.disabled=false;sv.textContent='保存成绩';hideConfirm();
+  scoreSaved=false;nm.disabled=false;sv.disabled=false;sv.textContent='保存成绩';if(opt){opt.checked=false;opt.disabled=false}hideConfirm();
   renderBoard(document.getElementById('rList'),loadScores());m.classList.add('show');
 }
 function doSaveScore(){
   if(scoreSaved)return;
-  const nm=document.getElementById('rName'),sv=document.getElementById('rSave'),name=(nm.value||'').trim()||'无名';
+  const nm=document.getElementById('rName'),sv=document.getElementById('rSave'),opt=document.getElementById('rCloud'),name=(nm.value||'').trim()||'无名';
   const list=saveScore(name,score,wave,kills);
   try{localStorage.setItem(LS_NAME,name)}catch(_){}
-  scoreSaved=true;nm.disabled=true;sv.disabled=true;sv.textContent='已记录';hideConfirm();
+  const share=!!(opt&&opt.checked);
+  if(share&&window.tmScore)window.tmScore(name,score,wave,kills);
+  scoreSaved=true;nm.disabled=true;sv.disabled=true;sv.textContent=share?'已记录 · 已上榜':'已记录';if(opt){opt.checked=false;opt.disabled=true}hideConfirm();
   renderBoard(document.getElementById('rList'),list);
 }
 function onDeployClick(){if(phase==='collect')finishInter();else if(phase==='inter')beginWave()}
@@ -416,7 +423,9 @@ function updateTowers(dt){
 function resetBattle(){
   pl={x:480,y:470,r:14,hp:100,maxHp:100,ang:-Math.PI/2,ammo:30,mag:30,wpn:'rifle',wpnT:0,grenades:0,rockets:0,grenadeT:0,rocketT:0,gcd:0,rcd:0,reload:0,fireCd:0,dashCd:0,dashT:0,vx:0,vy:0,flash:0};
   enemies=[];bullets=[];pickups=[];towers=[];gRen=[];gRkt=[];blasts=[];freezeT=0;speedT=0;kills=0;score=0;gold=0;upBanner='';upBannerT=0;collectT=0;autoSpeedT=999;autoFreezeT=999;autoBanner='';autoBannerT=0;magnetT=0;
-  hideResult();showDeploy(false);phase='playing';setupWave(1);
+  hideResult();showDeploy(false);phase='playing';
+  if(window.tmStart)window.tmStart();
+  setupWave(1);
 }
 function spawnEnemy(){let x,y,tries=0;do{x=rand(40,W-40);y=rand(40,H-40);tries++}while(tries<24&&(dist(x,y,pl.x,pl.y)<260||covers.some(c=>x>c.x-20&&x<c.x+c.w+20&&y>c.y-20&&y<c.y+c.h+20)));
   const share=spawnLeft===1?Math.max(1,wavePool):Math.min(wavePool,Math.max(1,Math.floor(wavePool/spawnLeft)));wavePool-=share;
@@ -688,5 +697,26 @@ function loop(now){let dt=Math.min(.033,(now-last)/1000);last=now;t+=dt;
   edge={};mouseEdge=false;requestAnimationFrame(loop)}
 showResultBindings();initNinja();setMode('battle');phase='title';requestAnimationFrame(loop);
 </script>
+<!-- ANALYTICS_START -->
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script>
+/* 匿名游玩埋点：仅上报随机 sid 与游戏数值，不含个人信息；上报失败静默降级，不影响游戏 */
+(function(){
+  var EP='https://ninja-battle-zone.app.workbuddy.host';
+  var OR='https://www.workbuddy.cn/v2/as/genie-baas/oauth';
+  var PK='wbpk_fkXet2j8ao0i498bowrYmy_ylV055ojsGbxsGfPXhppCRzjnLk2OT15';
+  var sid='';try{sid=localStorage.getItem('nw_sid')||'';if(!sid){sid='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('nw_sid',sid)}}catch(_){sid='s'+Math.random().toString(36).slice(2)}
+  var cloud=null,t0=0,endsent=false;
+  try{if(window.WorkBuddyCloud)cloud=WorkBuddyCloud.createWorkBuddyCloud({endpoint:EP,oauthRelayBaseUrl:OR,publishableKey:PK})}catch(_){}
+  function send(ev,f){if(!cloud)return;try{var row={sid:sid,ev:ev,platform:'desktop'};for(var k in f)row[k]=f[k];cloud.database.from('game_events').insert(row).then(function(){},function(){})}catch(_){}}
+  window.tmStart=function(){t0=Date.now();endsent=false;send('start',{wave:1})};
+  window.tmWave=function(n){send('wave',{wave:n,kills:kills,score:score,gold:gold,dur:t0?Math.round((Date.now()-t0)/1000):0})};
+  window.tmEnd=function(){if(endsent||!t0)return;endsent=true;send('end',{wave:wave,kills:kills,score:score,gold:gold,dur:Math.round((Date.now()-t0)/1000)})};
+  /* 自愿云端榜：仅在玩家主动勾选并提交姓名后上报，不携带 sid 或任何设备标识 */
+  window.tmScore=function(name,sc,wv,kl){if(!cloud)return;try{cloud.database.from('game_scores').insert({name:String(name).slice(0,12),score:sc,wave:wv,kills:kl,dur:t0?Math.round((Date.now()-t0)/1000):0,platform:'desktop'}).then(function(){},function(){})}catch(_){}};
+  send('visit',{});
+})();
+</script>
+<!-- ANALYTICS_END -->
 </body>
 </html>
