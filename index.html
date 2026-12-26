@@ -2,8 +2,21 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="description" content="点击即玩：忍者对决 + 战域突袭双模式，键鼠 / 触屏都能打。">
+<meta property="og:title" content="忍界战域-老齐受挫版">
+<meta property="og:description" content="点击即玩：忍者对决 + 战域突袭双模式，键鼠 / 触屏都能打。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://qqys77.github.io/ninja-warzone/">
+<meta property="og:image" content="https://qqys77.github.io/ninja-warzone/share-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="忍界战域-老齐受挫版">
+<meta name="twitter:description" content="点击即玩：忍者对决 + 战域突袭双模式，键鼠 / 触屏都能打。">
+<meta name="twitter:image" content="https://qqys77.github.io/ninja-warzone/share-cover.png">
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>忍界战域 · 双模式玩法 Demo</title>
+<title>忍界战域-老齐受挫版</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#0b0e14;color:#e8edf5;font:13px/1.4 "Microsoft YaHei",system-ui,sans-serif;display:flex;justify-content:center;padding:8px}
@@ -66,7 +79,7 @@ a.sw:hover{background:#2c3a50;border-color:#4d6484}
 <body>
 <div class="wrap">
   <div class="bar">
-    <div class="brand">忍界<span>战域</span> · Demo</div>
+    <div class="brand">忍界<span>战域</span> · 老齐受挫版</div>
     <a class="sw" href="touch.html">触屏版</a>
     <button id="mNinja">忍者对决</button>
     <button id="mBattle" class="on">战域突袭</button>
@@ -111,6 +124,7 @@ const ri=(a,b)=>Math.floor(rand(a,b+1));
 const dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
 function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function text(s,x,y,size,color,align='left',weight='600'){ctx.font=weight+' '+size+'px "Microsoft YaHei",sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(s,x,y)}
+const fz=px=>px/((document.getElementById('stage')?.clientHeight||H)/H);
 function resize(){const d=Math.min(devicePixelRatio||1,2);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
 function fitStage(){const bar=document.querySelector('.bar'),foot=document.querySelector('.foot'),wrap=document.querySelector('.wrap');const avail=Math.max(170,innerHeight-bar.offsetHeight-foot.offsetHeight-22);wrap.style.maxWidth=Math.min(1120,Math.floor(avail*16/9))+'px'}
 addEventListener('resize',()=>{fitStage();resize()});fitStage();resize();
@@ -130,7 +144,7 @@ cv.addEventListener('mousedown',e=>{
 });
 addEventListener('mouseup',()=>mouse.down=false);
 btnN.onclick=()=>setMode('ninja');btnB.onclick=()=>setMode('battle');btnR.onclick=()=>start();
-function setMode(m){mode=m;btnN.classList.toggle('on',m==='ninja');btnB.classList.toggle('on',m==='battle');hint.innerHTML=m==='ninja'?'<kbd>A</kbd><kbd>D</kbd> 移动 <kbd>W</kbd> 跳 <kbd>S</kbd> 防 <kbd>J</kbd> 连击 <kbd>K</kbd>/左键 手里剑 <kbd>L</kbd> 瞬身斩':'<kbd>WASD</kbd> 移动 · 左键射击 · 右键/<kbd>R</kbd> 换弹(1秒) · <kbd>Shift</kbd> 冲刺 · <kbd>G</kbd> 手雷 · <kbd>F</kbd> 火箭';start()}
+function setMode(m){mode=m;btnN.classList.toggle('on',m==='ninja');btnB.classList.toggle('on',m==='battle');hint.innerHTML=m==='ninja'?'<kbd>A</kbd><kbd>D</kbd> 移动 <kbd>W</kbd> 跳 <kbd>S</kbd> 防 <kbd>J</kbd> 连击 <kbd>K</kbd>/左键 手里剑 <kbd>L</kbd> 瞬身斩':'<kbd>WASD</kbd> 移动 · 左键射击 · 右键/<kbd>R</kbd> 换弹(1秒) · <kbd>Shift</kbd> 冲刺 · 手雷/火箭自动释放';start()}
 let coinFx=[],ac=null;
 function unlockAudio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(_){}}
 addEventListener('pointerdown',unlockAudio,{once:true});addEventListener('keydown',unlockAudio,{once:true});
@@ -271,10 +285,10 @@ let pl,enemies=[],bullets=[],pickups=[],towers=[],wave=1,kills=0,score=0,gold=0,
 const RELOAD_T=1;
 const WEAPON={
   rifle:{name:'步枪',dmg:17,cd:.105,mag:30,spd:820,life:1.1,pellets:1,spread:.028},
-  shotgun:{name:'散弹枪',dmg:11,cd:.22,mag:14,spd:820,life:.48,pellets:6,spread:.30},
+  shotgun:{name:'散弹枪',dmg:11,cd:.22,mag:14,spd:820,life:.78,pellets:6,spread:.25},
   flamer:{name:'火焰枪',dmg:9,cd:.055,mag:100,spd:900,life:1.25,pellets:1,spread:.07,fire:true}
 };
-const WPN_T=14,MAGNET_T=10,MAGNET_R=230,ORD_T=18;
+const WPN_T=14,MAGNET_T=10,MAGNET_R=230,ORD_T=18,COIN_LIFE=35,ITEM_LIFE=30;
 const TOWER={1:{range:175,dmg:7,cd:1.05},2:{range:195,dmg:9,cd:.95},3:{range:215,dmg:12,cd:.85},4:{range:235,dmg:15,cd:.78},5:{range:260,dmg:19,cd:.70}};
 const TCOST={1:40,2:50,3:70,4:100,5:140},TINVEST=[0,40,90,160,260,400];
 // 每波金币池（走位拾取，再+30%）：累计第2波=75、第8波=374、第12波=842、第16波=1498
@@ -371,13 +385,13 @@ function toggleTower(i){
   const c=covers[i],tw=towerAt(i),dtEl=document.getElementById('deployTitle');
   if(!tw){
     const cost=TCOST[1];
-    if(gold<cost){floatTxt('金币不足（需 '+cost+'）',c.x+c.w/2,c.y-22,'#ff9aa8',12);return}
+    if(gold<cost){floatTxt('金币不足（需 '+cost+'）',c.x+c.w/2,c.y-22,'#ff9aa8',fz(18));return}
     gold-=cost;towers.push({cover:i,x:c.x+c.w/2,y:c.y-8,lv:1,cd:0,ang:-Math.PI/2,glowUntil:t+1.4});
     const s=TOWER[1];showUpBanner('炮台建成 Lv.1','伤害 '+s.dmg+' · 射速 '+s.cd.toFixed(2)+'s · 射程 '+s.range);
     upgradeSfx();burst(c.x+c.w/2,c.y-8,16,'#7ef0c0',150,2.8);
   }else if(tw.lv<5){
     const cost=TCOST[tw.lv+1],old=TOWER[tw.lv];
-    if(gold<cost){floatTxt('金币不足（需 '+cost+'）',tw.x,tw.y-18,'#ff9aa8',12);return}
+    if(gold<cost){floatTxt('金币不足（需 '+cost+'）',tw.x,tw.y-18,'#ff9aa8',fz(18));return}
     gold-=cost;tw.lv++;const s=TOWER[tw.lv];tw.glowUntil=t+1.8;
     floatTxt('Lv.'+tw.lv+' ↑',tw.x,tw.y-22,'#ffd479',14);
     showUpBanner('炮台升级 Lv.'+tw.lv,'伤害 '+old.dmg+'→'+s.dmg+' · 射速 '+old.cd.toFixed(2)+'s→'+s.cd.toFixed(2)+'s · 射程 '+old.range+'→'+s.range);
@@ -426,9 +440,9 @@ function killEnemy(j,from){
   const e=enemies[j];kills++;
   const gain=from==='T'?80+wave*8:100+wave*10;score+=gain;
   burst(e.x,e.y,22,'#ff5f74',230,3.6);floatTxt('+'+gain,e.x,e.y-20,'#ffd479',14);
-  pickups.push({x:e.x,y:e.y,type:'coin',val:e.coin||1,life:14});
+  pickups.push({x:e.x,y:e.y,type:'coin',val:e.coin||1,life:COIN_LIFE});
   const d=rollDrop(wave);
-  if(d)pickups.push({x:e.x+rand(-12,12),y:e.y+rand(-12,12),type:d.type,special:!!d.special,life:11});
+  if(d)pickups.push({x:e.x+rand(-12,12),y:e.y+rand(-12,12),type:d.type,special:!!d.special,life:ITEM_LIFE});
   enemies.splice(j,1);
 }
 function rectHit(x,y,r,c){const nx=clamp(x,c.x,c.x+c.w),ny=clamp(y,c.y,c.y+c.h);return(x-nx)**2+(y-ny)**2<r*r}
@@ -471,6 +485,10 @@ function updateBattle(dt){
   if(pl.reload>0){pl.reload-=dt;if(pl.reload<=0){pl.ammo=WEAPON[pl.wpn].mag;floatTxt('换弹完成',pl.x,pl.y-24,'#7ef0c0',12)}}
   if(phase==='playing')updateTowers(dt);
   pl.ang=Math.atan2(mouse.y-pl.y,mouse.x-pl.x);
+  if(phase==='playing'){
+    if(pl.grenades>0&&pl.gcd<=0)throwGrenade();
+    if(pl.rockets>0&&pl.rcd<=0)fireRocket();
+  }
   let mx=(keys['KeyD']?1:0)-(keys['KeyA']?1:0),my=(keys['KeyS']?1:0)-(keys['KeyW']?1:0);
   const m=Math.hypot(mx,my)||1,pspd=205*(speedT>0?1.55:1);
   if(pl.dashT>0){pl.dashT-=dt;moveCircle(pl,pl.vx*dt,pl.vy*dt,pl.r);if(Math.random()<.7)particles.push({x:pl.x,y:pl.y,vx:0,vy:0,life:.25,max:.25,c:'#49d8ff',r:5})}
@@ -535,8 +553,8 @@ function updateBattle(dt){
         if(phase==='inter'){const dtEl=document.getElementById('deployTitle');if(dtEl)dtEl.textContent='第 '+wave+' 波结束 · 金币 '+gold}}
       else if(p.type==='hp'){pl.hp=Math.min(pl.maxHp,pl.hp+28);floatTxt('+28 生命',pl.x,pl.y-26,'#7ef0c0',13);burst(p.x,p.y,12,'#7ef0c0',140,2.5)}
       else if(p.type==='ammo'){pl.ammo=WEAPON[pl.wpn].mag;floatTxt('弹药补满',pl.x,pl.y-26,'#49d8ff',13);burst(p.x,p.y,12,'#49d8ff',140,2.5)}
-      else if(p.type==='grenade'){pl.grenades=Math.min(5,pl.grenades+2);pl.grenadeT=ORD_T;floatTxt('手榴弹 +2 · G 投掷',pl.x,pl.y-28,'#ffb36b',13);burst(p.x,p.y,14,'#ffb36b',150,2.8)}
-      else if(p.type==='rocket'){pl.rockets=Math.min(3,pl.rockets+1);pl.rocketT=ORD_T;floatTxt('火箭炮 +1 · F 发射',pl.x,pl.y-28,'#ff7d4a',13);burst(p.x,p.y,14,'#ff7d4a',150,2.8)}
+      else if(p.type==='grenade'){pl.grenades=Math.min(5,pl.grenades+2);pl.grenadeT=ORD_T;floatTxt('手榴弹 +2 · 自动投掷',pl.x,pl.y-28,'#ffb36b',13);burst(p.x,p.y,14,'#ffb36b',150,2.8)}
+      else if(p.type==='rocket'){pl.rockets=Math.min(3,pl.rockets+1);pl.rocketT=ORD_T;floatTxt('火箭炮 +1 · 自动发射',pl.x,pl.y-28,'#ff7d4a',13);burst(p.x,p.y,14,'#ff7d4a',150,2.8)}
       else if(p.type==='magnet'){magnetT=MAGNET_T;floatTxt('吸铁石 10s · 自动吸取',pl.x,pl.y-28,'#c9a6ff',13);burst(p.x,p.y,18,'#c9a6ff',180,3)}
       else if(p.type==='shotgun'||p.type==='flamer')switchWeapon(p.type);
       pickups.splice(i,1)}
@@ -557,22 +575,25 @@ function drawTowers(){
     ctx.save();ctx.translate(tw.x,tw.y);ctx.shadowColor=glowC;ctx.shadowBlur=10+tw.lv*4+gl*22;
     ctx.fillStyle='#1b3a34';ctx.beginPath();ctx.arc(0,0,11+gl*2,0,6.283);ctx.fill();ctx.strokeStyle=glowC;ctx.lineWidth=2;ctx.stroke();
     ctx.rotate(tw.ang);ctx.fillStyle=glowC;ctx.fillRect(3,-3,14+tw.lv,6);ctx.restore();
-    text('Lv'+tw.lv,tw.x,tw.y-19,10,glowC,'center','800');
+    text('Lv'+tw.lv,tw.x,tw.y-fz(22),Math.max(12,fz(16)),glowC,'center','800');
     if(phase==='inter'){
-      text('伤'+sp.dmg+' 速'+sp.cd.toFixed(2)+' 程'+sp.range,tw.x,tw.y+24,9,'#cfe6f5','center','700');
-      text(tw.lv<5?'升级 '+TCOST[tw.lv+1]+' 金':'满级·点拆除',tw.x,tw.y+36,9,tw.lv<5&&gold<TCOST[tw.lv+1]?'#ff9aa8':'#ffd479','center','700')}
+      const c=covers[tw.cover],sz=fz(18),bw=Math.max(c.w+20,fz(175)),bh=fz(62),bx=clamp(tw.x-bw/2,4,Math.max(4,W-bw-4)),by=c.y+c.h+6;
+      ctx.fillStyle='rgba(8,14,24,.9)';rr(bx,by,bw,bh,5);ctx.fill();
+      ctx.strokeStyle=glowC==='#ffd479'?'rgba(255,212,121,.5)':'rgba(126,240,192,.5)';ctx.lineWidth=1;rr(bx,by,bw,bh,5);ctx.stroke();
+      text('伤'+sp.dmg+' 速'+sp.cd.toFixed(2)+' 程'+sp.range,tw.x,by+bh*.30,sz,'#e2f2ff','center','800');
+      text(tw.lv<5?'升级 '+TCOST[tw.lv+1]+' 金':'满级·点拆除',tw.x,by+bh*.74,sz,tw.lv<5&&gold<TCOST[tw.lv+1]?'#ff9aa8':'#ffd479','center','800')}
   }
   if(phase==='inter')for(let i=0;i<covers.length;i++){if(towerAt(i))continue;const c=covers[i],ok=gold>=TCOST[1];
     ctx.strokeStyle=ok?'rgba(126,240,192,.55)':'rgba(160,180,200,.3)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);rr(c.x-4,c.y-4,c.w+8,c.h+8,6);ctx.stroke();ctx.setLineDash([]);
-    text(ok?'建造 '+TCOST[1]+' 金':'金币不足',c.x+c.w/2,c.y+c.h/2,11,ok?'#7ef0c0':'#9fb6cf','center','700')}
+    text(ok?'建造 '+TCOST[1]+' 金':'金币不足',c.x+c.w/2,c.y+c.h/2,fz(16),ok?'#7ef0c0':'#ff9aa8','center','800')}
 }
 function drawBattle(){
   drawBattleBg();drawTowers();
   const PICK={shotgun:['#ffb36b','霰'],flamer:['#ff7d4a','火'],grenade:['#ffd479','雷'],rocket:['#ff6b4a','箭'],magnet:['#c9a6ff','磁']};
-  for(const p of pickups){ctx.save();
+  for(const p of pickups){ctx.save();const blink=p.life<3?.45+.55*Math.abs(Math.sin(t*8)):1;ctx.globalAlpha=blink;
     if(p.type==='coin'){const bob=Math.sin(t*5+p.x)*2.5;ctx.shadowColor='#ffd479';ctx.shadowBlur=12;ctx.fillStyle='#ffd479';ctx.beginPath();ctx.arc(p.x,p.y+bob,8,0,6.283);ctx.fill();ctx.strokeStyle='#fff3c4';ctx.lineWidth=1.2;ctx.stroke();text('¥',p.x,p.y+bob+1,10,'#3a2a0e','center','900')}
     else if(PICK[p.type]){const bob=Math.sin(t*4+p.x)*3,c=PICK[p.type][0];
-      ctx.shadowColor=c;ctx.shadowBlur=16;ctx.strokeStyle=c;ctx.lineWidth=1.4;ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(p.x,p.y+bob,13+Math.sin(t*6)*1.5,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+      ctx.shadowColor=c;ctx.shadowBlur=16;ctx.strokeStyle=c;ctx.lineWidth=1.4;ctx.globalAlpha=blink*.55;ctx.beginPath();ctx.arc(p.x,p.y+bob,13+Math.sin(t*6)*1.5,0,6.283);ctx.stroke();ctx.globalAlpha=blink;
       ctx.fillStyle='#101a26';ctx.beginPath();ctx.arc(p.x,p.y+bob,11,0,6.283);ctx.fill();ctx.stroke();
       text(PICK[p.type][1],p.x,p.y+bob+1,12,c,'center','900')}
     else{ctx.shadowColor=p.type==='hp'?'#7ef0c0':'#49d8ff';ctx.shadowBlur=14;ctx.fillStyle=p.type==='hp'?'#7ef0c0':'#49d8ff';rr(p.x-9,p.y-9,18,18,4);ctx.fill();ctx.fillStyle='#0b121b';if(p.type==='hp'){ctx.fillRect(p.x-5,p.y-2,10,4);ctx.fillRect(p.x-2,p.y-5,4,10)}else{ctx.fillRect(p.x-5,p.y-4,4,8);ctx.fillRect(p.x+1,p.y-4,4,8)}}
@@ -622,8 +643,8 @@ function drawBattle(){
   if(freezeT>0){text('自动冻结 '+freezeT.toFixed(1)+'s',lx,H-20,11,'#9be8ff');lx+=96}
   if(speedT>0){text('自动加速 '+speedT.toFixed(1)+'s',lx,H-20,11,'#7ef0c0');lx+=96}
   if(magnetT>0){text('吸铁石 '+magnetT.toFixed(1)+'s',lx,H-20,11,'#c9a6ff')}
-  if(pl.grenades>0)text('G 手雷 ×'+pl.grenades+' ('+Math.max(0,pl.grenadeT).toFixed(0)+'s)',W-18,H-20,12,'#ffb36b','right','800');
-  if(pl.rockets>0)text('F 火箭 ×'+pl.rockets+' ('+Math.max(0,pl.rocketT).toFixed(0)+'s)',W-18-(pl.grenades>0?170:0),H-20,12,'#ff7d4a','right','800');
+  if(pl.grenades>0)text('自动手雷 ×'+pl.grenades+' ('+Math.max(0,pl.grenadeT).toFixed(0)+'s)',W-18,H-20,12,'#ffb36b','right','800');
+  if(pl.rockets>0)text('自动火箭 ×'+pl.rockets+' ('+Math.max(0,pl.rocketT).toFixed(0)+'s)',W-18-(pl.grenades>0?170:0),H-20,12,'#ff7d4a','right','800');
   if(bannerT>0&&phase==='playing'){ctx.fillStyle='rgba(73,216,255,'+clamp(bannerT,0,1)+')';text(banner,W/2,100,34,'#e8f8ff','center','900')}
   if(autoBannerT>0&&phase==='playing'){ctx.save();ctx.globalAlpha=clamp(autoBannerT/.5,0,1);ctx.shadowColor=speedT>0&&freezeT<=0?'#7ef0c0':'#9be8ff';ctx.shadowBlur=16;ctx.fillStyle='rgba(8,18,28,.86)';rr(W/2-160,86,320,32,7);ctx.fill();ctx.strokeStyle=ctx.shadowColor;ctx.lineWidth=1.5;ctx.stroke();text(autoBanner,W/2,107,16,speedT>0&&freezeT<=0?'#7ef0c0':'#9be8ff','center','800');ctx.restore()}
   if(phase==='collect'){
@@ -633,8 +654,7 @@ function drawBattle(){
     ctx.fillStyle='rgba(255,212,121,.22)';rr(W/2-160,116,320,4,2);ctx.fill();
     ctx.fillStyle='#ffd479';rr(W/2-160,116,320*clamp(collectT/COLLECT_T,0,1),4,2);ctx.fill();
   }
-  if(upBannerT>0){ctx.save();ctx.globalAlpha=clamp(upBannerT/.5,0,1);ctx.shadowColor='#ffd479';ctx.shadowBlur=16;ctx.fillStyle='rgba(22,18,10,.9)';rr(W/2-300,184,600,34,7);ctx.fill();ctx.strokeStyle='#ffd479';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
-    text(upBanner,W/2,201,13,'#ffe6a3','center','800')}
+  if(upBannerT>0){ctx.save();ctx.globalAlpha=clamp(upBannerT/.5,0,1);ctx.shadowColor='#ffd479';ctx.shadowBlur=16;const uw=Math.min(W-16,1100),uh=48,bx=W/2-uw/2,by=178;ctx.fillStyle='rgba(22,18,10,.92)';rr(bx,by,uw,uh,7);ctx.fill();ctx.strokeStyle='#ffd479';ctx.lineWidth=1.5;ctx.stroke();let fs=fz(20);ctx.font='800 '+fs+'px "Microsoft YaHei",sans-serif';const tw0=ctx.measureText(upBanner).width;if(tw0>uw-20)fs*=(uw-20)/tw0;text(upBanner,W/2,by+uh/2,fs,'#ffe6a3','center','800');ctx.restore()}
 }
 
 /* ==================== 主循环与覆盖层 ==================== */
